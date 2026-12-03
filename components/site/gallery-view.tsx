@@ -1,12 +1,13 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import { MediaReveal, WordReveal } from "@/components/site/reveal"
-import RollButton from "@/components/site/roll-button"
+import { useHashNavigation } from "@/components/site/roll-button"
 import { lockScroll, unlockScroll } from "@/components/site/smooth-scroll"
 
 export interface GalleryImage {
@@ -25,6 +26,7 @@ type GalleryViewProps = {
 export default function GalleryView({ title, subtitle, images }: GalleryViewProps) {
   const [selected, setSelected] = useState<number | null>(null)
   const current = selected === null ? null : images[selected]
+  const onHashClick = useHashNavigation()
 
   const step = useCallback(
     (dir: number) => setSelected((i) => (i === null ? i : (i + dir + images.length) % images.length)),
@@ -50,12 +52,19 @@ export default function GalleryView({ title, subtitle, images }: GalleryViewProp
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <section className="px-6 pb-24 pt-36 md:px-8 md:pb-36 md:pt-48">
-        <div className="grid grid-cols-1 items-end gap-y-6 md:grid-cols-24 md:gap-x-6">
+      <section className="px-6 pb-20 pt-24 md:px-8 md:pb-28 md:pt-28">
+        <div className="grid grid-cols-1 items-end gap-y-5 md:grid-cols-24 md:gap-x-6">
           <div className="md:col-span-11">
-            <RollButton href="/#projects" variant="simple" className="mb-10">
-              Back to Products
-            </RollButton>
+            <Link
+              href="/#projects"
+              onClick={(e) => onHashClick(e, "/#projects")}
+              className="group mb-6 inline-flex items-center gap-3 rounded-full border border-line bg-sand/70 py-1.5 pl-2 pr-5 text-[15px] font-medium text-ink transition-colors duration-300 hover:border-orchid hover:bg-orchid hover:text-paper"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-paper transition-colors duration-300 group-hover:bg-paper group-hover:text-orchid">
+                <ArrowLeft size={14} strokeWidth={2} className="transition-transform duration-300 group-hover:-translate-x-0.5" />
+              </span>
+              <span>Back to Products</span>
+            </Link>
             <WordReveal as="h1" text={title} className="ts-h1 text-ink" />
           </div>
           <div className="md:col-start-12 md:col-end-21">
@@ -66,7 +75,7 @@ export default function GalleryView({ title, subtitle, images }: GalleryViewProp
           </div>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-12 lg:grid-cols-3">
           {images.map((img, index) => (
             <button
               key={img.id}

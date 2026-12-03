@@ -59,8 +59,8 @@ const SLIDES: SlideItem[] = [
     collection: "Material Texture",
     code: "TEXTURE-03",
     subtitle: "Exotic Formations & Natural Veining",
-    mainImage: "/material-texture.jpg",
-    mainImageAlt: "High-Res Black and White Granite Natural Stone Texture Swirl",
+    mainImage: "/material-texture.webp",
+    mainImageAlt: "Steel Grey Flamed Finish Granite Flooring Texture",
     tag: "EXOTIC GEOLOGY // BESPOKE SURFACES",
     lead: "Dramatic Crystalline Formations & Tactile Surfaces",
     description:
@@ -133,13 +133,13 @@ export default function CollectionShowcase() {
     <section
       id="about"
       aria-label="About Global Apex - Granite Mining and Stone Excellence"
-      className="scroll-mt-20 pb-24 md:pb-36"
+      className="scroll-mt-20 pb-16 md:pb-24"
     >
       <SectionHeading
         eyebrow="NATURAL STONE EXCELLENCE // GLOBAL APEX"
         title="About us"
         subtitle="From our own quarries to finished architecture, shipped worldwide."
-        className="mb-14 pt-24 md:mb-20 md:pt-36"
+        className="mb-12 pt-20 md:mb-16 md:pt-28"
       />
       <div className="grid grid-cols-1 gap-y-10 px-6 md:grid-cols-24 md:gap-x-6 md:px-8">
         <div className="md:col-span-10 lg:col-span-9">

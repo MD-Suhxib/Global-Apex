@@ -20,7 +20,7 @@ export default function CTA() {
     >
       <motion.div style={{ y }} className="absolute -inset-y-[14%] inset-x-0">
         <img src="/Contemporary Marble Kitchen with Garden Views.png" alt="" className="h-full w-full object-cover" loading="lazy" />
-        <div className="absolute inset-0 bg-ink/45" />
+        <div className="absolute inset-0 bg-ink/50" />
       </motion.div>
 
       <div className="relative z-10 grid w-full grid-cols-1 gap-y-10 px-6 py-28 md:grid-cols-24 md:gap-x-6 md:px-8">
@@ -32,7 +32,7 @@ export default function CTA() {
           <WordReveal as="h2" text="Ready for your next project?" className="ts-h3 text-paper" />
           <WordReveal
             text="Let us help you select the perfect stone for your luxury project. Contact our team today for personalized consultation and competitive quotes."
-            className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-paper/80 md:text-[19px]"
+            className="mt-5 max-w-[46ch] text-[19px] leading-relaxed text-paper/95 md:text-[23px]"
             delay={150}
           />
           <div className="mt-10 flex flex-wrap gap-3">

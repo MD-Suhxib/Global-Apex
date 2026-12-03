@@ -5,15 +5,33 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Letters } from "@/components/site/reveal"
 import { lockScroll, unlockScroll } from "@/components/site/smooth-scroll"
 
-// In-memory session tracking: resets on page refresh or browser start, persists across client-side navigation
+// In-memory + window session tracking: resets on page refresh/reload, persists across client-side navigation and back/forward
 export let hasLoadedInitial = false
 
-/** True once the preloader has finished (immediately on client-side navigations). */
+export function markInitialLoaded() {
+  hasLoadedInitial = true
+  if (typeof window !== "undefined") {
+    ;(window as unknown as Record<string, boolean>).__gaPreloaderDone = true
+  }
+}
+
+function isInitialDone() {
+  if (hasLoadedInitial) return true
+  if (typeof window !== "undefined") {
+    if ((window as unknown as Record<string, boolean>).__gaPreloaderDone) return true
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+    if (nav?.type === "back_forward") return true
+  }
+  return false
+}
+
+/** True once the preloader has finished (immediately on client-side navigations and back/forward). */
 export function useSiteReady() {
-  const [ready, setReady] = useState(hasLoadedInitial)
+  const [ready, setReady] = useState(() => isInitialDone())
 
   useEffect(() => {
-    if (hasLoadedInitial) {
+    if (isInitialDone()) {
+      markInitialLoaded()
       setReady(true)
       return
     }
@@ -30,11 +48,12 @@ export function useSiteReady() {
 }
 
 export default function Preloader() {
-  const [loading, setLoading] = useState(!hasLoadedInitial)
-  const [progress, setProgress] = useState(hasLoadedInitial ? 100 : 0)
+  const [loading, setLoading] = useState(() => !isInitialDone())
+  const [progress, setProgress] = useState(() => (isInitialDone() ? 100 : 0))
 
   useEffect(() => {
-    if (hasLoadedInitial) {
+    if (isInitialDone()) {
+      markInitialLoaded()
       setLoading(false)
       window.dispatchEvent(new CustomEvent("preloader-finished"))
       return
@@ -64,9 +83,9 @@ export default function Preloader() {
   }, [])
 
   useEffect(() => {
-    if (progress === 100 && !hasLoadedInitial) {
+    if (progress === 100 && !isInitialDone()) {
       const timer = setTimeout(() => {
-        hasLoadedInitial = true
+        markInitialLoaded()
         setLoading(false)
         unlockScroll()
         window.scrollTo(0, 0)
@@ -91,8 +110,13 @@ export default function Preloader() {
             <span className="ts-body hidden sm:block">Premium Granite &amp; Marble</span>
           </div>
 
-          <div className="font-display w-full text-center text-[9vw] leading-none tracking-[0.04em] md:text-[7vw]">
-            <Letters text="GLOBAL APEX" active delay={150} />
+          <div className="w-full text-center">
+            <div className="font-display whitespace-nowrap text-[7.2vw] leading-none tracking-[0.04em] sm:text-[7.8vw] md:text-[7vw]">
+              <Letters text="GLOBAL APEX" active delay={150} />
+            </div>
+            <div className="font-display mt-3 whitespace-nowrap text-[2.8vw] uppercase tracking-[0.28em] text-ink/65 sm:text-[2.1vw] md:mt-4 md:text-[1.15vw] md:tracking-[0.32em]">
+              <Letters text="Stone World" active delay={320} />
+            </div>
           </div>
 
           <div className="flex items-end justify-between gap-6">

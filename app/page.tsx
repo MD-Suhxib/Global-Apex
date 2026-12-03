@@ -11,6 +11,8 @@ import CTA from "@/components/cta"
 import Footer from "@/components/footer"
 import { scrollToId } from "@/components/site/smooth-scroll"
 
+let handledInitialLoad = false
+
 export default function Home() {
   const ready = useSiteReady()
 
@@ -19,12 +21,25 @@ export default function Home() {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual"
     }
+    if (!handledInitialLoad) {
+      handledInitialLoad = true
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+      if (nav?.type === "reload" && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname)
+        window.scrollTo(0, 0)
+      }
+    }
   }, [])
 
   useEffect(() => {
     if (!ready) return
     const id = window.location.hash.slice(1)
-    if (id) requestAnimationFrame(() => scrollToId(id, true))
+    if (id) {
+      requestAnimationFrame(() => {
+        scrollToId(id, true)
+        window.history.replaceState(null, "", window.location.pathname)
+      })
+    }
   }, [ready])
 
   return (

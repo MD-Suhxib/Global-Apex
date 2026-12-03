@@ -103,6 +103,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
   }
   body {
     @apply bg-background text-foreground font-sans;
@@ -203,12 +204,12 @@ html.lenis body {
 .ts-media-inner {
   position: absolute;
   inset: 0;
-  transform: scaleY(1.1) translateY(20%);
+  transform: scaleY(1.04) translateY(8%);
   transform-origin: center bottom;
   opacity: 0;
   transition:
-    transform 1.3s var(--ease-ts),
-    opacity 1.3s var(--ease-ts);
+    transform 0.9s var(--ease-ts),
+    opacity 0.9s var(--ease-ts);
   transition-delay: var(--d, 0ms);
 }
 .ts-media.is-in .ts-media-inner {

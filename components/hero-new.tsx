@@ -90,12 +90,12 @@ function CountertopCallout({ show }: { show: boolean }) {
 
 function MinesPanel() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { amount: 0.5 })
+  const inView = useInView(ref, { amount: 0.35 })
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1.18, 1])
+  const scale = useTransform(scrollYProgress, [0, 1], [1.06, 1])
 
   return (
-    <div ref={ref} className="relative h-[100svh] [clip-path:inset(0)]">
+    <div ref={ref} className="relative h-[165svh] [clip-path:inset(0)]">
       <div className="fixed inset-0">
         <motion.img
           src={MINES.image}

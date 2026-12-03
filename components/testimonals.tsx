@@ -66,7 +66,7 @@ const TESTIMONIALS: TestimonialItem[] = [
     id: 5,
     name: "Vikram Singhania",
     role: "Principal Designer",
-    company: "Aura Luxury Residences, Dubai",
+    company: "Aura Luxury Residences, Taiwan",
     project: "ULTRA-LUXURY PENTHOUSES",
     initials: "VS",
     rating: 5,
@@ -149,18 +149,13 @@ export default function Testimonials() {
                   &ldquo;{t.text}&rdquo;
                 </blockquote>
 
-                <footer className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                <footer className="mt-6 border-t border-line pt-5">
                   <div className="min-w-0">
                     <p className="truncate text-[14px] font-semibold uppercase tracking-[0.06em] text-ink">{t.name}</p>
                     <p className="truncate text-[13px] text-ink/55">
                       {t.role}, {t.company}
                     </p>
                   </div>
-                  {t.verified && (
-                    <span className="shrink-0 rounded-sm bg-orchid/10 px-2 py-1 text-[10px] font-semibold tracking-[0.14em] text-orchid">
-                      VERIFIED
-                    </span>
-                  )}
                 </footer>
               </article>
             </div>
