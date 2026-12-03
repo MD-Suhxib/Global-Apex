@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import Image from "next/image"
+import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { ChevronLeft, ChevronRight, Mountain } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import { MediaReveal, WordReveal } from "@/components/site/reveal"
 
 interface SlideItem {
   id: number
@@ -106,244 +106,127 @@ const SLIDES: SlideItem[] = [
   },
 ]
 
+function Details({ slide }: { slide: SlideItem }) {
+  return (
+    <div>
+      <p className="text-[12px] font-medium tracking-[0.14em] text-orchid">{slide.tag}</p>
+      <h3 className="ts-h6 mt-3 text-ink">{slide.lead}</h3>
+      <p className="ts-body mt-3">{slide.description}</p>
+      <dl className="mt-6 grid grid-cols-3 border-t border-line">
+        {slide.metrics.map((m) => (
+          <div key={m.label} className="pr-3 pt-4">
+            <dd className="ts-h6 text-ink">{m.value}</dd>
+            <dt className="mt-1 text-[13px] leading-snug text-ink/55">{m.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
 export default function CollectionShowcase() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [direction, setDirection] = useState(1) // 1 = forward, -1 = backward
-
-  const nextSlide = useCallback(() => {
-    setDirection(1)
-    setCurrentIndex((prev) => (prev + 1) % SLIDES.length)
-  }, [])
-
-  const prevSlide = useCallback(() => {
-    setDirection(-1)
-    setCurrentIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
-  }, [])
-
-  const goToSlide = (idx: number) => {
-    setDirection(idx > currentIndex ? 1 : -1)
-    setCurrentIndex(idx)
-  }
-
-  // Auto-sliding interval: advances automatically every 3.5 seconds (resets on manual navigation)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      nextSlide()
-    }, 5500)
-    return () => clearInterval(timer)
-  }, [nextSlide, currentIndex])
-
-  const slide = SLIDES[currentIndex]
-
-  const slideVariants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? 30 : -30,
-      opacity: 0,
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-      transition: {
-        x: { type: "spring" as const, stiffness: 280, damping: 30 },
-        opacity: { duration: 0.4 },
-      },
-    },
-    exit: (dir: number) => ({
-      x: dir > 0 ? -30 : 30,
-      opacity: 0,
-      transition: {
-        x: { type: "spring" as const, stiffness: 280, damping: 30 },
-        opacity: { duration: 0.3 },
-      },
-    }),
-  }
+  const [active, setActive] = useState(0)
+  const slide = SLIDES[active]
 
   return (
     <section
       id="about"
       aria-label="About Global Apex - Granite Mining and Stone Excellence"
-      className="relative w-full max-w-full bg-black text-white py-12 sm:py-16 lg:py-20 overflow-x-hidden border-t border-b border-white/10 scroll-mt-20"
+      className="scroll-mt-20 px-6 pb-24 md:px-8 md:pb-36"
     >
-      {/* Background Ambience */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,164,126,0.08),transparent_60%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.03),transparent_70%)] pointer-events-none" />
+      <div className="grid grid-cols-1 gap-y-10 md:grid-cols-24 md:gap-x-6">
+        <div className="md:col-span-10 lg:col-span-9">
+          <div className="md:sticky md:top-28">
+            <WordReveal
+              text="Natural stone excellence. From our own quarries to finished architecture, shipped worldwide."
+              className="ts-strong max-w-[36ch]"
+            />
 
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-10 pb-5 sm:pb-6 border-b border-white/10">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="inline-block w-2 h-2 rounded-full bg-[#c5a47e] shadow-[0_0_8px_#c5a47e] flex-shrink-0" />
-              <span className="text-[10px] sm:text-xs tracking-[0.25em] sm:tracking-[0.3em] uppercase text-[#c5a47e] font-medium truncate">
-                NATURAL STONE EXCELLENCE // GLOBAL APEX
-              </span>
-            </div>
-            <div className="flex items-baseline gap-3 sm:gap-4 flex-wrap">
-              <h2 className="text-xl sm:text-3xl md:text-4xl font-light tracking-[0.15em] sm:tracking-[0.2em] uppercase text-white break-words">
-                {slide.collection}
-              </h2>
-              <span className="text-[11px] sm:text-xs font-mono text-white/60 px-2 py-0.5 rounded border border-white/15 bg-white/5 flex-shrink-0">
-                {slide.code}
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-neutral-400 tracking-wider uppercase mt-1 break-words">
-              {slide.subtitle}
-            </p>
-          </div>
+            <div className="hidden md:block">
+              <MediaReveal className="mt-8 aspect-[4/3] w-full overflow-hidden rounded-md bg-sand">
+                {SLIDES.map((s, i) => (
+                  <img
+                    key={s.id}
+                    src={s.mainImage}
+                    alt={s.mainImageAlt}
+                    className="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[900ms] ease-ts"
+                    style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.06)" }}
+                  />
+                ))}
+              </MediaReveal>
 
-          {/* Slider Controls */}
-          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full md:w-auto pt-2 md:pt-0">
-            {/* Number Indicator */}
-            <div className="text-xs sm:text-sm font-mono tracking-widest text-neutral-400">
-              <span className="text-white font-semibold">0{currentIndex + 1}</span>
-              <span className="text-neutral-600 mx-1">/</span>
-              <span>0{SLIDES.length}</span>
-            </div>
-
-            {/* Pagination Dots / Bars */}
-            <div className="flex items-center gap-1.5">
-              {SLIDES.map((s, idx) => (
-                <button
-                  key={s.id}
-                  onClick={() => goToSlide(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    idx === currentIndex
-                      ? "w-6 sm:w-8 bg-[#c5a47e] shadow-[0_0_8px_rgba(197,164,126,0.6)]"
-                      : "w-2 bg-white/20 hover:bg-white/40"
-                  }`}
-                  aria-label={`Go to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-
-            {/* Prev / Next Arrows */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={prevSlide}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/15 bg-neutral-950/80 hover:bg-white/10 hover:border-white/30 flex items-center justify-center transition-all group flex-shrink-0"
-                aria-label="Previous slide"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-300 group-hover:text-white transition-colors" />
-              </button>
-              <button
-                onClick={nextSlide}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#c5a47e]/40 bg-[#c5a47e]/10 hover:bg-[#c5a47e]/25 hover:border-[#c5a47e] flex items-center justify-center transition-all group shadow-[0_0_12px_rgba(197,164,126,0.15)] flex-shrink-0"
-                aria-label="Next slide"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#c5a47e] group-hover:text-white transition-colors" />
-              </button>
+              <div className="mt-6 min-h-[300px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={slide.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.45, ease: [0.4, 0.5, 0.1, 1] }}
+                  >
+                    <Details slide={slide} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Main Architectural Board Container */}
-        <div className="relative bg-[#0d0d0e] border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-5 lg:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.9)] overflow-hidden w-full max-w-full">
-          {/* Subtle Grid Canvas Background */}
-          <div
-            className="absolute inset-0 opacity-[0.035] pointer-events-none"
-            style={{
-              backgroundImage:
-                "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-            }}
-          />
-
-          {/* Animated Slide Content */}
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
-              key={slide.id}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-stretch w-full max-w-full"
-            >
-              {/* Left Column: Vertical Brand Watermark + Main Image (approx 7 cols) */}
-              <div className="lg:col-span-7 flex flex-col justify-between relative w-full min-w-0">
-                <div className="relative rounded-lg sm:rounded-xl overflow-hidden border border-white/10 bg-black aspect-[16/11] sm:aspect-[16/10] shadow-2xl group w-full">
-                  {/* Vertical Brand Watermark on Left side */}
-                  <div className="absolute left-0 top-0 bottom-0 z-20 w-10 sm:w-16 bg-gradient-to-r from-black/85 via-black/40 to-transparent flex flex-col justify-end items-center pb-4 sm:pb-6 pointer-events-none">
-                    <div className="flex items-center gap-2 sm:gap-3 -rotate-90 origin-center translate-y-[-20px] sm:translate-y-[-32px]">
-                      <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative flex-shrink-0">
-                        <Image
-                          src="/emblem-gold.png"
-                          alt="Global Apex Emblem"
-                          fill
-                          className="object-contain"
-                        />
-                      </div>
-                      <span className="text-[10px] sm:text-xs font-semibold tracking-[0.3em] sm:tracking-[0.35em] text-white/90 uppercase whitespace-nowrap drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                        GLOBAL APEX
+        <div className="md:col-start-12 md:col-end-25">
+          <ul className="border-b border-line">
+            {SLIDES.map((s, i) => {
+              const isActive = i === active
+              return (
+                <li key={s.id} className="border-t border-line">
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    onClick={() => setActive(i)}
+                    aria-expanded={isActive}
+                    className={`group flex w-full items-center py-6 text-left md:py-7 ${isActive ? "is-active" : ""}`}
+                  >
+                    <span className="ts-h6 w-14 shrink-0 tabular-nums text-ink md:w-24">0{i + 1}</span>
+                    <span className="flex-1">
+                      <span className="ts-roll ts-h3 block text-ink">
+                        <span>{s.collection}</span>
+                        <span aria-hidden="true">{s.collection}</span>
                       </span>
-                    </div>
-                  </div>
-
-                  {/* Main Hero Image */}
-                  <Image
-                    src={slide.mainImage}
-                    alt={slide.mainImageAlt}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                  />
-
-                  {/* Soft Vignette Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
-
-                  {/* Bottom Accent Line */}
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#c5a47e] via-white/40 to-transparent" />
-                </div>
-              </div>
-
-              {/* Right Column: Clean Editorial Content & Stats */}
-              <div className="lg:col-span-5 flex flex-col justify-between rounded-xl bg-neutral-900/80 border border-white/10 p-4 sm:p-6 lg:p-7 backdrop-blur-md shadow-xl relative overflow-hidden w-full min-w-0">
-                {/* Top Subtle Amber Glow */}
-                <div className="absolute top-0 right-0 w-36 h-36 bg-[#c5a47e]/10 blur-3xl rounded-full pointer-events-none" />
-
-                <div className="flex flex-col justify-center flex-1 min-w-0">
-                  {/* Category / Scope Tag */}
-                  <div className="flex items-center justify-between mb-3 sm:mb-4 border-b border-white/10 pb-2.5 sm:pb-3 gap-2 min-w-0">
-                    <span className="text-[9px] sm:text-[11px] font-mono tracking-wider sm:tracking-[0.2em] uppercase text-[#c5a47e] font-semibold flex items-center gap-1.5 min-w-0 truncate">
-                      <Mountain className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span className="truncate">{slide.tag}</span>
+                      <span className="ts-body mt-1 block text-[15px]">{s.subtitle}</span>
                     </span>
-                    <span className="text-[9px] sm:text-[10px] font-mono text-neutral-400 border border-white/15 px-2 py-0.5 rounded bg-white/5 flex-shrink-0">
-                      {slide.code}
+                    <span className="ts-dot relative ml-4 h-10 w-10 shrink-0 text-paper">
+                      <ArrowRight
+                        size={18}
+                        strokeWidth={1.75}
+                        className="absolute left-1/2 top-1/2 z-10 transition-all duration-[650ms] ease-ts"
+                        style={{ opacity: isActive ? 1 : 0, transform: `translate(${isActive ? "-50%" : "-150%"}, -50%) rotate(-45deg)` }}
+                      />
                     </span>
-                  </div>
+                  </button>
 
-                  {/* Lead Headline */}
-                  <h3 className="text-base sm:text-xl md:text-2xl font-light tracking-wide text-white mb-2.5 sm:mb-4 leading-snug break-words">
-                    {slide.lead}
-                  </h3>
-
-                  {/* Description Paragraph */}
-                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light mb-4 sm:mb-6 break-words">
-                    {slide.description}
-                  </p>
-                </div>
-
-                {/* Bottom Metrics Bar */}
-                <div className="pt-3 sm:pt-5 border-t border-white/10 grid grid-cols-3 gap-1.5 sm:gap-3 w-full min-w-0">
-                  {slide.metrics.map((m, i) => (
-                    <div
-                      key={i}
-                      className="p-1.5 sm:p-2.5 rounded-lg bg-black/60 border border-white/10 text-center hover:border-[#c5a47e]/30 transition-colors min-w-0 flex flex-col justify-center overflow-hidden"
-                    >
-                      <div className="text-[11px] sm:text-xs md:text-sm font-semibold text-[#c5a47e] font-mono leading-tight truncate px-0.5">
-                        {m.value}
-                      </div>
-                      <div className="text-[7.5px] sm:text-[9px] uppercase tracking-normal sm:tracking-wider text-neutral-400 mt-0.5 sm:mt-1 font-mono leading-tight line-clamp-2 px-0.5">
-                        {m.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        key="details"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.6, ease: [0.4, 0.5, 0.1, 1] }}
+                        className="overflow-hidden md:hidden"
+                      >
+                        <div className="pb-8">
+                          <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-md bg-sand">
+                            <img src={s.mainImage} alt={s.mainImageAlt} className="h-full w-full object-cover" />
+                          </div>
+                          <Details slide={s} />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </div>
     </section>
