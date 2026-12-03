@@ -3,141 +3,160 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+import RollButton, { useHashNavigation } from "@/components/site/roll-button"
+import { Letters, WordReveal } from "@/components/site/reveal"
+import { lockScroll, unlockScroll } from "@/components/site/smooth-scroll"
+import { BUSINESS_HOURS, EMAILS, NAV_LINKS, PHONES, SOCIAL_LINKS } from "@/lib/site"
 
 export default function Navbar() {
-  const [isVisible, setIsVisible] = useState(true)
-  const [lastScrollY, setLastScrollY] = useState(0)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
+  const isHomePage = pathname === "/"
+  const [scrolled, setScrolled] = useState(false)
+  const [pastHero, setPastHero] = useState(!isHomePage)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const onHashClick = useHashNavigation()
 
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY
-
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        // Scrolling down & past 100px
-        setIsVisible(false)
-      } else {
-        // Scrolling up
-        setIsVisible(true)
-      }
-
-      setLastScrollY(currentScrollY)
+      setScrolled(window.scrollY > 10)
+      const hero = document.getElementById("home")
+      setPastHero(!isHomePage || !hero || hero.getBoundingClientRect().bottom < 90)
     }
-
+    handleScroll()
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
-  }, [lastScrollY])
+  }, [isHomePage])
 
-  // Close mobile menu when scrolling
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      setIsMobileMenuOpen(false)
-    }
+    setIsMenuOpen(false)
   }, [pathname])
 
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault()
-    const element = document.getElementById(targetId)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" })
-      setIsMobileMenuOpen(false)
-    }
-  }
+  useEffect(() => {
+    if (!isMenuOpen) return
+    lockScroll()
+    return () => unlockScroll()
+  }, [isMenuOpen])
 
-  // Check if we're on the home page for smooth scroll behavior
-  const isHomePage = pathname === "/"
-
-  const navLinks = [
-    { name: "HOME", href: "#home", target: "home" },
-    { name: "ABOUT US", href: "#about", target: "about" },
-    { name: "PRODUCTS", href: "#projects", target: "projects" },
-    { name: "WORK", href: "/work" },
-    { name: "CONTACTS", href: "#contact", target: "contact" }, // Updated target to "contact"
-  ]
+  const solid = pastHero || isMenuOpen
+  const light = !solid
+  const showLogo = pastHero || isMenuOpen
+  const desktopLinks = NAV_LINKS.filter((l) => l.name !== "Home" && l.name !== "Contact")
 
   return (
-    <nav
-      className={`bg-black/80 backdrop-blur-md border-b border-[#c5a47e]/20 fixed top-0 left-0 right-0 z-50 py-3 transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
-        }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <div className="text-xl font-bold tracking-wider">
-            <Link href="/" className="flex items-center">
-              <span className="text-white">GLOBAL</span>
-              <span className="text-[#c5a47e]">APEX</span>
-            </Link>
-          </div>
+    <>
+      <header className="fixed inset-x-0 top-0 z-[60]">
+        <div
+          className={`absolute inset-0 bg-paper transition-opacity duration-500 ${solid && !isMenuOpen ? "opacity-100" : "opacity-0"} ${scrolled && solid && !isMenuOpen ? "border-b border-line" : ""}`}
+        />
+        <div className="relative flex items-center justify-between gap-6 px-6 py-5 md:px-8 md:py-6">
+          <Link
+            href="/"
+            aria-label="Global Apex home"
+            onClick={(e) => onHashClick(e, "/#home")}
+            className={`font-display text-[17px] leading-none tracking-[0.08em] transition-colors duration-[350ms] md:text-[22px] ${light ? "text-paper" : "text-ink"} ${showLogo ? "" : "pointer-events-none"}`}
+          >
+            <Letters text="GLOBAL APEX" active={showLogo} />
+          </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex space-x-8 lg:space-x-12 items-center">
-            {navLinks.map((link) => (
-              isHomePage && link.target ? (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleSmoothScroll(e, link.target!)}
-                  className="text-xs tracking-widest text-white hover:text-[#c5a47e] transition-colors duration-300 uppercase font-medium"
-                >
-                  {link.name}
-                </a>
-              ) : (
+          <div className="flex items-center gap-6 md:gap-10">
+            <nav className="hidden items-center gap-10 min-[1140px]:flex">
+              {desktopLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="text-xs tracking-widest text-white hover:text-[#c5a47e] transition-colors duration-300 uppercase font-medium"
+                  onClick={(e) => onHashClick(e, link.href)}
+                  className={`group relative text-[19px] font-medium transition-colors duration-[350ms] ${light ? "text-paper" : "text-ink"}`}
                 >
-                  {link.name}
+                  <span className="ts-roll">
+                    <span>{link.name}</span>
+                    <span aria-hidden="true">{link.name}</span>
+                  </span>
                 </Link>
-              )
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-[#c5a47e] p-2 hover:bg-[#c5a47e]/10 rounded-lg transition-colors"
-            >
-              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        <div className={`md:hidden transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? "max-h-96 opacity-100 mt-4" : "max-h-0 opacity-0"
-          }`}>
-          <div className="bg-black/90 backdrop-blur-lg rounded-lg border border-[#c5a47e]/20 p-4">
-            <div className="flex flex-col space-y-3">
-              {navLinks.map((link, index) => (
-                isHomePage && link.target ? (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    onClick={(e) => handleSmoothScroll(e, link.target!)}
-                    className="text-sm tracking-widest text-white hover:text-[#c5a47e] transition-colors duration-300 uppercase font-medium py-2 px-3 rounded hover:bg-[#c5a47e]/10"
-                    style={{ animationDelay: `${index * 100}ms` }}
-                  >
-                    {link.name}
-                  </a>
-                ) : (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className="text-sm tracking-widest text-white hover:text-[#c5a47e] transition-colors duration-300 uppercase font-medium py-2 px-3 rounded hover:bg-[#c5a47e]/10"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {link.name}
-                  </Link>
-                )
               ))}
-            </div>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              className={`relative h-6 w-[70px] overflow-hidden text-right text-[19px] font-medium transition-colors duration-[350ms] min-[1140px]:hidden ${light ? "text-paper" : "text-ink"}`}
+            >
+              <span
+                className="absolute right-0 top-0 transition-transform duration-[750ms] ease-ts-inout"
+                style={{ transform: isMenuOpen ? "translateY(-100%) scale3d(0.95,0.7,1)" : "none" }}
+              >
+                Menu
+              </span>
+              <span
+                className="absolute right-0 top-full transition-transform duration-[750ms] ease-ts-inout"
+                style={{ transform: isMenuOpen ? "translateY(-100%)" : "scale3d(0.95,0.7,1)" }}
+              >
+                Close
+              </span>
+            </button>
+
+            <RollButton href="/#contact" variant="accent">
+              Contact
+            </RollButton>
           </div>
         </div>
-      </div>
-    </nav>
+      </header>
+
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            key="menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.9, ease: [0.77, 0, 0.175, 1] }}
+            className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-sand px-6 pb-8 pt-28 md:px-8"
+          >
+            <nav className="flex flex-col">
+              {NAV_LINKS.map((link, i) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={(e) => onHashClick(e, link.href, () => setIsMenuOpen(false))}
+                  className="group flex items-center justify-between border-t border-line py-4 last:border-b md:py-5"
+                >
+                  <WordReveal as="span" text={link.name} active delay={350 + i * 70} className="ts-h1 text-ink" />
+                  <span className="ts-body tabular-nums">0{i + 1}</span>
+                </Link>
+              ))}
+            </nav>
+
+            <div className="mt-12 grid gap-8 sm:grid-cols-3">
+              <div>
+                <p className="ts-strong mb-2">Email</p>
+                {EMAILS.map((email) => (
+                  <a key={email} href={`mailto:${email}`} className="ts-body block hover:text-ink">
+                    {email}
+                  </a>
+                ))}
+              </div>
+              <div>
+                <p className="ts-strong mb-2">Phone</p>
+                {PHONES.map((p) => (
+                  <a key={p.raw} href={`tel:+${p.raw}`} className="ts-body block hover:text-ink">
+                    {p.label}
+                  </a>
+                ))}
+                <p className="ts-body mt-2">{BUSINESS_HOURS}</p>
+              </div>
+              <div className="flex flex-wrap items-start gap-2 sm:justify-end">
+                {SOCIAL_LINKS.map((s) => (
+                  <RollButton key={s.name} href={s.href} external={s.href !== "#"} variant="light">
+                    {s.name}
+                  </RollButton>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

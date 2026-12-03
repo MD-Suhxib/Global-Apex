@@ -1,245 +1,181 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, Instagram, Twitter, Facebook } from "lucide-react"
-import { useRouter } from "next/navigation" // Add this import
+import { useRef, type CSSProperties } from "react"
+import { motion, useInView, useScroll, useTransform } from "framer-motion"
+import { FitText, Letters, WordReveal } from "@/components/site/reveal"
+import RollButton from "@/components/site/roll-button"
+import { useSiteReady } from "@/components/preloader"
 
-export default function HeroNew() {
-  const [currentSlide, setCurrentSlide] = useState(0)
-  const [isTransitioning, setIsTransitioning] = useState(false)
-  const [hasLoaded, setHasLoaded] = useState(false)
-  const router = useRouter() // Add this hook
+const HERO = {
+  title: "Custom Stone Solutions",
+  image: "/Modern Kitchen with Orchid and Pendant Lights.png",
+  imageAlt: "Modern kitchen with a white granite countertop island, orchid and crystal pendant lights",
+  ratio: 1672 / 941,
+  // Point on the countertop, as a percentage of the uncropped image
+  countertop: { x: 33, y: 74 },
+}
 
-  const slides = [
-    {
-      number: "01",
-      total: "03",
-      title: "Premium Granite Collection",
-      description:
-        "Experience the timeless elegance of our premium granite Collection. Each stone is carefully sourced and curated to ensure the highest quality for your luxury projects.",
-      image: "/sample1.jpg",
-    },
-    {
-      number: "02",
-      total: "03",
-      title: "Exotic Marble Selection",
-      description:
-        "Discover our exclusive marble collection from around the world. From classic Italian marble to rare exotic stones, we bring sophistication to every space.",
-      image: "/sample3.jpg",
-    },
-    {
-      number: "03",
-      total: "03",
-      title: "Custom Stone Solutions",
-      description:
-        "Our expert team provides tailored stone solutions for architects and designers. Transform your vision into reality with our premium materials and professional guidance.",
-      image: "/luxury-marble-granite-penthouse-interior.jpg",
-    },
-  ]
+const MINES = {
+  tag: "DIRECT QUARRY EXTRACTION // 20+ YEARS",
+  title: "Own Mines Production",
+  lead: "Directly owning and operating our granite quarries for over two decades.",
+  image: "/panoramic-granite-quarry.jpg",
+}
 
-  useEffect(() => {
-    setTimeout(() => setHasLoaded(true), 100)
+const EASE = [0.4, 0.5, 0.1, 1] as const
 
-    const interval = setInterval(() => {
-      nextSlide()
-    }, 8000)
-    return () => clearInterval(interval)
-  }, [])
-
-  const nextSlide = () => {
-    setIsTransitioning(true)
-    setTimeout(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length)
-      setIsTransitioning(false)
-    }, 400)
-  }
-
-  const prevSlide = () => {
-    setIsTransitioning(true)
-    setTimeout(() => {
-      setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
-      setIsTransitioning(false)
-    }, 400)
-  }
-
-  // Smooth scroll to products section
-  const handleViewProductsClick = () => {
-    const element = document.getElementById("projects")
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" })
-    }
-  }
+function CountertopCallout({ show }: { show: boolean }) {
+  const base = 1.4
 
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden flex pt-16">
-      {/* Full-width Background Slides - Spans across both sidebar and content */}
-      <div
-        className={`absolute inset-0 transition-all duration-1000 ${
-          hasLoaded ? "scale-100" : "scale-105"
-        }`}
+    <div className="absolute h-0 w-0" style={{ left: `${HERO.countertop.x}%`, top: `${HERO.countertop.y}%` }}>
+      <motion.span
+        className="absolute -left-[7px] -top-[7px] h-[14px] w-[14px] rounded-full border-2 border-paper bg-orchid shadow-[0_0_0_4px_rgba(166,95,43,0.25)]"
+        initial={{ scale: 0 }}
+        animate={show ? { scale: 1 } : { scale: 0 }}
+        transition={{ duration: 0.6, delay: base + 1.1, ease: EASE }}
+      />
+      {show && (
+        <motion.span
+          className="absolute -left-[7px] -top-[7px] h-[14px] w-[14px] rounded-full border border-orchid"
+          initial={{ scale: 1, opacity: 0 }}
+          animate={{ scale: [1, 3], opacity: [0.9, 0] }}
+          transition={{ duration: 1.8, delay: base + 1.5, repeat: Infinity, ease: "easeOut" }}
+        />
+      )}
+
+      <svg
+        className="absolute left-[6px] -top-[136px] h-[130px] w-[144px] -scale-x-100 overflow-visible md:left-[8px] md:-top-[176px] md:h-[170px] md:w-[192px]"
+        viewBox="0 0 160 140"
+        fill="none"
+        aria-hidden="true"
       >
-        {slides.map((slide, index) => (
-          <div
-            key={index}
-            className={`absolute inset-0 transition-opacity duration-1000 ${
-              index === currentSlide ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <img
-              src={slide.image || "/placeholder.svg"}
-              alt="Stone texture"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ))}
-        {/* Seamless Blend Gradient:
-            - Left corner is deep black (like Image 2)
-            - Image emerges and is clearly visible from the left/center
-            - Right end fades away: becomes less, less, and dark
-        */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to right, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.7) 30%, rgba(0,0,0,0.2) 42%, rgba(0,0,0,0.15) 55%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,0.78) 86%, rgba(0,0,0,0.97) 100%)",
-          }}
-        ></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/60 pointer-events-none"></div>
-      </div>
+        <motion.path
+          d="M18 10 C 14 70, 60 128, 146 132"
+          stroke="var(--orchid)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: show ? 1 : 0 }}
+          transition={{ duration: 1.1, delay: base, ease: [0.65, 0, 0.35, 1] }}
+        />
+        <motion.path
+          d="M134 123 L147 132 L134 141"
+          stroke="var(--orchid)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={show ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+          transition={{ duration: 0.35, delay: base + 1.0, ease: EASE }}
+        />
+      </svg>
 
-      {/* Left Sidebar - Transparent so background seamlessly blends underneath */}
-      <div
-        className={`relative z-10 hidden lg:flex w-1/3 flex-col justify-between p-8 xl:p-12 transition-all duration-1000 ${
-          hasLoaded ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12"
-        }`}
+      <motion.div
+        className="absolute left-[134px] -top-[140px] md:left-[183px] md:-top-[180px]"
+        initial={{ opacity: 0, y: 12 }}
+        animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        transition={{ duration: 0.8, delay: base - 0.2, ease: EASE }}
       >
-        {/* Portfolio Number */}
-        <div>
-          <p className="text-muted-foreground text-sm tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-            / {slides[currentSlide].total.padStart(2, "0")}
-          </p>
-          <p className="text-6xl xl:text-7xl font-bold mt-2 xl:mt-4 gold-shine">
-            {slides[currentSlide].number}
-          </p>
-        </div>
-
-        {/* Navigation */}
-        <div className="flex items-center gap-6 xl:gap-8">
-          <button
-            onClick={prevSlide}
-            className="text-xs tracking-wider font-semibold text-muted-foreground hover:text-[#c5a47e] transition flex items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-          >
-            <ChevronLeft size={16} />
-            PREV
-          </button>
-          <div className="w-6 xl:w-8 h-px bg-muted-foreground"></div>
-          <button
-            onClick={nextSlide}
-            className="text-xs tracking-wider font-semibold text-muted-foreground hover:text-[#c5a47e] transition flex items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-          >
-            NEXT
-            <ChevronRight size={16} />
-          </button>
-        </div>
-
-        {/* Social Icons */}
-        <div className="flex flex-col gap-4 xl:gap-6 text-[#c5a47e] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-          <a href="https://www.instagram.com/global.apex_?igsh=MWF5d3V4NDkzaDgwaA==" className="hover:text-[#c5a47e] transition">
-            <Instagram size={18} />
-          </a>
-          <a href="#" className="hover:text-[#c5a47e] transition">
-            <Twitter size={18} />
-          </a>
-          <a href="#" className="hover:text-[#c5a47e] transition">
-            <Facebook size={18} />
-          </a>
-        </div>
-      </div>
-
-      {/* Right Content */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 overflow-hidden">
-        <div
-          className={`relative z-10 max-w-2xl text-center transition-all duration-1000 w-full ${
-            hasLoaded && !isTransitioning
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-8"
-          }`}
-        >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light mb-6 md:mb-8 leading-tight tracking-[0.2em] sm:tracking-[0.3em] uppercase px-4 silver-shine drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-            {slides[currentSlide].title}
-          </h1>
-
-          <p className="text-sm sm:text-base lg:text-lg text-white/95 mb-8 md:mb-12 leading-relaxed font-medium tracking-wide px-4 sm:px-6 md:px-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-            {slides[currentSlide].description}
-          </p>
-
-          {/* VIEW PRODUCTS Button - Scrolls to products section */}
-          <button 
-            onClick={handleViewProductsClick}
-            className="group relative overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-4 bg-gradient-to-r from-[#b8966d] via-[#d6b793] to-[#b8966d] text-black text-xs sm:text-sm tracking-[0.2em] font-semibold hover:brightness-110 transition uppercase flex items-center gap-2 sm:gap-3 mx-auto rounded-full shadow-[0_0_20px_rgba(197,164,126,0.35)] hover:shadow-[0_0_30px_rgba(197,164,126,0.6)] cursor-pointer"
-          >
-            <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent"></span>
-            <span className="relative z-10 flex items-center gap-2 sm:gap-3">
-              View Products
-              <ChevronRight size={16} className="sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      <div
-        className={`lg:hidden absolute bottom-6 sm:bottom-8 left-4 sm:left-8 right-4 sm:right-8 flex justify-between items-center z-20 transition-all duration-1000 ${
-          hasLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-      >
-        <button onClick={prevSlide} className="text-[#c5a47e] p-2">
-          <ChevronLeft size={20} className="sm:w-6 sm:h-6" />
-        </button>
-        
-        {/* Mobile slide indicator */}
-        <div className="flex items-center gap-4">
-          <span className="text-xs tracking-widest text-muted-foreground flex items-center gap-1.5">
-            <span className="gold-shine font-bold text-sm">{slides[currentSlide].number}</span> / {slides[currentSlide].total}
+        <div className="-translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-paper py-2 pl-3 pr-4 text-ink shadow-[0_8px_30px_rgba(13,12,9,0.18)]">
+          <span className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-orchid" />
+            <WordReveal as="span" text="Granite Countertop." active={show} delay={(base - 0.05) * 1000} className="text-[15px] font-medium md:text-[17px]" />
           </span>
-          
-          {/* Mobile social icons - horizontal */}
-          <div className="flex gap-3 sm:gap-4 text-[#c5a47e]">
-            <a href="#" className="hover:text-[#c5a47e] transition">
-              <Instagram size={16} className="sm:w-4 sm:h-4" />
-            </a>
-            <a href="#" className="hover:text-[#c5a47e] transition">
-              <Twitter size={16} className="sm:w-4 sm:h-4" />
-            </a>
-            <a href="#" className="hover:text-[#c5a47e] transition">
-              <Facebook size={16} className="sm:w-4 sm:h-4" />
-            </a>
-          </div>
         </div>
-        
-        <button onClick={nextSlide} className="text-[#c5a47e] p-2">
-          <ChevronRight size={20} className="sm:w-6 sm:h-6" />
-        </button>
-      </div>
+      </motion.div>
+    </div>
+  )
+}
 
-      {/* Mobile slide dots indicator */}
-      <div className="lg:hidden absolute bottom-20 left-1/2 transform -translate-x-1/2 z-20 flex gap-2">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => {
-              setIsTransitioning(true)
-              setTimeout(() => {
-                setCurrentSlide(index)
-                setIsTransitioning(false)
-              }, 400)
-            }}
-            className={`w-2 h-2 rounded-full transition-all ${
-              index === currentSlide ? "bg-[#c5a47e]" : "bg-white/50"
-            }`}
+function MinesPanel() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { amount: 0.35 })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1.06, 1])
+
+  return (
+    <div ref={ref} className="relative h-[165svh] [clip-path:inset(0)]">
+      <div className="fixed inset-0">
+        <motion.img
+          src={MINES.image}
+          alt="Panoramic granite quarry"
+          style={{ scale }}
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-ink/45" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-paper">
+          <WordReveal text={MINES.tag} active={inView} className="mb-5 text-[12px] font-semibold tracking-[0.28em] md:text-[13px]" />
+          <WordReveal
+            as="h2"
+            text={MINES.title}
+            active={inView}
+            delay={80}
+            className="font-display text-[clamp(34px,7.2vw,124px)] font-bold uppercase leading-[0.95] tracking-[0.01em]"
           />
-        ))}
+          <WordReveal text={MINES.lead} active={inView} delay={200} className="mt-6 max-w-[36ch] text-[16px] leading-relaxed md:text-[20px]" />
+        </div>
       </div>
     </div>
+  )
+}
+
+export default function HeroNew() {
+  const ready = useSiteReady()
+
+  return (
+    <section id="home" aria-label="Global Apex premium granite and marble" className="relative bg-ink text-paper">
+      <div className="relative h-[100svh] [clip-path:inset(0)]">
+        <div className="fixed inset-0 [container-type:size]">
+        <div
+          className="absolute top-1/2 -translate-y-1/2 [--focus:0.35] md:[--focus:0.5]"
+          style={{
+            ["--w" as string]: `max(100cqw, calc(100cqh * ${HERO.ratio}))`,
+            width: "var(--w)",
+            height: `max(100cqh, calc(100cqw / ${HERO.ratio}))`,
+            left: "clamp(calc(100cqw - var(--w)), calc(50cqw - var(--w) * var(--focus)), 0px)",
+          } as CSSProperties}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              transform: ready ? "scale(1)" : "scale(1.08)",
+              transition: "transform 2.4s cubic-bezier(0.4, 0.5, 0.1, 1)",
+            }}
+          >
+            <img src={HERO.image} alt={HERO.imageAlt} className="h-full w-full object-cover" fetchPriority="high" />
+            <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-ink/75 via-ink/35 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t from-ink/45 to-transparent" />
+            <CountertopCallout show={ready} />
+          </div>
+        </div>
+        </div>
+
+        <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between px-6 pb-16 pt-24 md:px-8 md:pb-14 md:pt-6">
+        <div className="max-w-[18ch] md:max-w-[min(36vw,640px)]">
+          <WordReveal
+            as="h1"
+            text={HERO.title}
+            active={ready}
+            delay={500}
+            className="text-[clamp(26px,2.5vw,44px)] leading-[1.12] font-normal tracking-[-0.01em] text-paper"
+          />
+        </div>
+
+        <div>
+          <div className="pointer-events-auto mb-5 flex justify-end md:mb-6">
+            <RollButton href="/#projects" variant="light">
+              View Products
+            </RollButton>
+          </div>
+
+          <FitText className="pr-12 font-display text-paper md:pr-16">
+            <Letters text="GLOBAL APEX" active={ready} delay={200} />
+          </FitText>
+        </div>
+        </div>
+      </div>
+      <MinesPanel />
+    </section>
   )
 }

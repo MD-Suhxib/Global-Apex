@@ -1,8 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-import Preloader, { hasLoadedInitial } from "@/components/preloader"
+import { useEffect } from "react"
+import Preloader, { useSiteReady } from "@/components/preloader"
 import Navbar from "@/components/navbar"
 import HeroNew from "@/components/hero-new"
 import CollectionShowcase from "@/components/collection-showcase"
@@ -10,77 +9,58 @@ import ProjectsSection from "@/components/projects-section"
 import Testimonials from "@/components/testimonals"
 import CTA from "@/components/cta"
 import Footer from "@/components/footer"
+import { scrollToId } from "@/components/site/smooth-scroll"
+
+let handledInitialLoad = false
 
 export default function Home() {
-  const [isReady, setIsReady] = useState(hasLoadedInitial)
+  const ready = useSiteReady()
 
   useEffect(() => {
     // Prevent browser from auto-scrolling down to previous session position
-    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+    if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual"
     }
-    window.scrollTo(0, 0)
-
-    if (hasLoadedInitial) {
-      setIsReady(true)
-      return
-    }
-
-    const handleLoaded = () => {
-      window.scrollTo(0, 0)
-      setIsReady(true)
-    }
-
-    window.addEventListener("preloader-finished", handleLoaded)
-
-    // Safety fallback: ensure content is revealed even if event fires early
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0)
-      setIsReady(true)
-    }, 4500)
-
-    return () => {
-      window.removeEventListener("preloader-finished", handleLoaded)
-      clearTimeout(timer)
+    if (!handledInitialLoad) {
+      handledInitialLoad = true
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+      if (nav?.type === "reload" && window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname)
+        window.scrollTo(0, 0)
+      }
     }
   }, [])
 
-  return (
-    <main className="min-h-screen bg-background relative overflow-x-hidden">
-      <Preloader />
+  useEffect(() => {
+    if (!ready) return
+    const id = window.location.hash.slice(1)
+    if (id) {
+      requestAnimationFrame(() => {
+        scrollToId(id, true)
+        window.history.replaceState(null, "", window.location.pathname)
+      })
+    }
+  }, [ready])
 
-      {/* Navbar placed outside transforms to maintain true fixed top-0 viewport position */}
+  return (
+    <main className="relative min-h-screen overflow-x-clip bg-background">
+      <Preloader />
       <Navbar />
 
-      {/* Website reveals in a smooth, seamless opacity flow with zero vertical jump */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: isReady ? 1 : 0,
-        }}
-        transition={{
-          duration: 0.95,
-          ease: "easeOut",
-        }}
-        className="w-full"
-      >
-        <HeroNew />
+      <HeroNew />
 
-        {/* New About Section: Vertical Stone Process & Sourcing from Own Mines */}
-        <CollectionShowcase />
+      <CollectionShowcase />
 
-        <section aria-label="Granite and Marble Projects">
-          <ProjectsSection />
-        </section>
+      <section aria-label="Granite and Marble Projects">
+        <ProjectsSection />
+      </section>
 
-        <section aria-label="Client Reviews and Testimonials">
-          <Testimonials />
-        </section>
+      <section aria-label="Client Reviews and Testimonials">
+        <Testimonials />
+      </section>
 
-        <CTA />
-
-        <Footer />
-      </motion.div>
+      <CTA />
+      <Footer />
     </main>
   )
 }

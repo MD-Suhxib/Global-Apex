@@ -2,68 +2,95 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { Letters } from "@/components/site/reveal"
+import { lockScroll, unlockScroll } from "@/components/site/smooth-scroll"
 
-// In-memory session tracking: resets on page refresh or browser start, persists across client-side navigation
+// In-memory + window session tracking: resets on page refresh/reload, persists across client-side navigation and back/forward
 export let hasLoadedInitial = false
 
-export default function Preloader() {
-  const [loading, setLoading] = useState(!hasLoadedInitial)
-  const [progress, setProgress] = useState(hasLoadedInitial ? 100 : 0)
+export function markInitialLoaded() {
+  hasLoadedInitial = true
+  if (typeof window !== "undefined") {
+    ;(window as unknown as Record<string, boolean>).__gaPreloaderDone = true
+  }
+}
+
+function isInitialDone() {
+  if (hasLoadedInitial) return true
+  if (typeof window !== "undefined") {
+    if ((window as unknown as Record<string, boolean>).__gaPreloaderDone) return true
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+    if (nav?.type === "back_forward") return true
+  }
+  return false
+}
+
+/** True once the preloader has finished (immediately on client-side navigations and back/forward). */
+export function useSiteReady() {
+  const [ready, setReady] = useState(() => isInitialDone())
 
   useEffect(() => {
-    if (hasLoadedInitial) {
+    if (isInitialDone()) {
+      markInitialLoaded()
+      setReady(true)
+      return
+    }
+    const done = () => setReady(true)
+    window.addEventListener("preloader-finished", done)
+    const fallback = setTimeout(done, 4500)
+    return () => {
+      window.removeEventListener("preloader-finished", done)
+      clearTimeout(fallback)
+    }
+  }, [])
+
+  return ready
+}
+
+export default function Preloader() {
+  const [loading, setLoading] = useState(() => !isInitialDone())
+  const [progress, setProgress] = useState(() => (isInitialDone() ? 100 : 0))
+
+  useEffect(() => {
+    if (isInitialDone()) {
+      markInitialLoaded()
       setLoading(false)
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("preloader-finished"))
-      }
+      window.dispatchEvent(new CustomEvent("preloader-finished"))
       return
     }
 
-    // Lock scroll while preloader is active
-    document.body.style.overflow = "hidden"
+    lockScroll()
 
-    let interval: NodeJS.Timeout
+    let interval: ReturnType<typeof setInterval> | undefined
     const startDelay = setTimeout(() => {
       interval = setInterval(() => {
         setProgress((prev) => {
           if (prev >= 100) {
-            clearInterval(interval)
+            if (interval) clearInterval(interval)
             return 100
           }
-          // Steady cinematic pacing
-          let step = 1
-          if (prev < 30) {
-            step = Math.floor(Math.random() * 2) + 2 // 2-3
-          } else if (prev < 80) {
-            step = Math.floor(Math.random() * 2) + 1 // 1-2
-          } else if (prev < 95) {
-            step = 1
-          } else {
-            step = 1
-          }
+          const step = prev < 30 ? Math.floor(Math.random() * 2) + 2 : prev < 80 ? Math.floor(Math.random() * 2) + 1 : 1
           return Math.min(prev + step, 100)
         })
-      }, 35)
-    }, 150)
+      }, 28)
+    }, 300)
 
     return () => {
       clearTimeout(startDelay)
       if (interval) clearInterval(interval)
-      document.body.style.overflow = ""
+      unlockScroll()
     }
   }, [])
 
   useEffect(() => {
-    if (progress === 100 && !hasLoadedInitial) {
+    if (progress === 100 && !isInitialDone()) {
       const timer = setTimeout(() => {
-        hasLoadedInitial = true
+        markInitialLoaded()
         setLoading(false)
-        document.body.style.overflow = ""
-        if (typeof window !== "undefined") {
-          window.scrollTo(0, 0)
-          window.dispatchEvent(new CustomEvent("preloader-finished"))
-        }
-      }, 400)
+        unlockScroll()
+        window.scrollTo(0, 0)
+        window.dispatchEvent(new CustomEvent("preloader-finished"))
+      }, 350)
       return () => clearTimeout(timer)
     }
   }, [progress])
@@ -73,92 +100,30 @@ export default function Preloader() {
       {loading && (
         <motion.div
           key="global-apex-preloader"
-          initial={{ opacity: 1 }}
-          exit={{
-            opacity: 0,
-            scale: 1.03,
-            transition: { duration: 0.85, ease: [0.77, 0, 0.175, 1] },
-          }}
-          className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-black select-none pointer-events-auto overflow-hidden"
+          data-preloader
+          initial={{ y: 0 }}
+          exit={{ y: "-100%", transition: { duration: 1.1, ease: [0.77, 0, 0.175, 1] } }}
+          className="fixed inset-0 z-[99999] flex select-none flex-col justify-between bg-paper px-6 py-6 text-ink md:px-8"
         >
-          {/* Subtle Ambient Golden Glow */}
-          <div className="absolute w-[400px] h-[400px] rounded-full bg-[#c5a47e]/12 blur-[120px] pointer-events-none" />
+          <div className="flex items-start justify-between">
+            <span className="ts-strong">Natural Stone &bull; Worldwide</span>
+            <span className="ts-body hidden sm:block">Premium Granite &amp; Marble</span>
+          </div>
 
-          {/* Vignette overlay */}
-          <div className="absolute inset-0 bg-radial from-transparent via-black/40 to-black pointer-events-none" />
+          <div className="w-full text-center">
+            <div className="font-display whitespace-nowrap text-[7.2vw] leading-none tracking-[0.04em] sm:text-[7.8vw] md:text-[7vw]">
+              <Letters text="GLOBAL APEX" active delay={150} />
+            </div>
+            <div className="font-display mt-3 whitespace-nowrap text-[2.8vw] uppercase tracking-[0.28em] text-ink/65 sm:text-[2.1vw] md:mt-4 md:text-[1.15vw] md:tracking-[0.32em]">
+              <Letters text="Stone World" active delay={320} />
+            </div>
+          </div>
 
-          {/* Logo & Content Container - Refined, Tasteful & Balanced Size */}
-          <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-sm sm:max-w-md">
-            {/* Refined Stone Apex Emblem (Smaller & Elegant) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mb-4"
-            >
-              <div className="relative">
-                {/* Soft ambient back-glow */}
-                <div className="absolute inset-0 bg-[#c5a47e]/20 blur-lg rounded-full scale-105" />
-                <img
-                  src="/emblem-gold.png"
-                  alt="Global Apex Emblem"
-                  className="relative w-16 sm:w-20 md:w-24 h-auto object-contain drop-shadow-[0_0_20px_rgba(197,164,126,0.5)]"
-                />
-              </div>
-            </motion.div>
-
-            {/* Brand Title: GLOBAL APEX (Refined Size) */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="flex items-center gap-2 sm:gap-2.5 text-xl sm:text-2xl md:text-3xl font-semibold tracking-[0.25em] sm:tracking-[0.3em]"
-            >
-              <span className="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">GLOBAL</span>
-              <span className="gold-shine">APEX</span>
-            </motion.div>
-
-            {/* Subtitle: NATURAL STONE . WORLDWIDE */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
-              className="text-[10px] sm:text-xs tracking-[0.35em] sm:tracking-[0.4em] text-[#c5a47e]/80 uppercase mt-2.5 mb-8 font-light"
-            >
-              NATURAL STONE &bull; WORLDWIDE
-            </motion.div>
-
-            {/* Animated Loading Bar Container */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="w-52 sm:w-64 flex flex-col items-center"
-            >
-              {/* Outer Track */}
-              <div className="w-full h-[3px] bg-white/10 rounded-full overflow-hidden relative border border-[#c5a47e]/25">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-[#8e6d42] via-[#fef7ee] to-[#c5a47e] rounded-full shadow-[0_0_14px_rgba(197,164,126,0.9)] transition-all duration-75 ease-out"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-
-              {/* Status Row with Live Pulse and Percentage */}
-              <div className="mt-3 flex items-center justify-between w-full text-[10px] sm:text-[11px] font-mono tracking-widest text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c5a47e] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#c5a47e]"></span>
-                  </span>
-                  <span className="uppercase tracking-[0.2em] text-[#c5a47e]/90 text-[10px] font-medium">
-                    {progress < 100 ? "LOADING" : "COMPLETE"}
-                  </span>
-                </div>
-                <span className="text-[#c5a47e] font-semibold text-[11px]">
-                  {progress}%
-                </span>
-              </div>
-            </motion.div>
+          <div className="flex items-end justify-between gap-6">
+            <div className="h-px flex-1 bg-line">
+              <div className="h-px bg-orchid transition-[width] duration-100 ease-out" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="ts-h3 w-[3.5ch] text-right tabular-nums">{progress}</span>
           </div>
         </motion.div>
       )}

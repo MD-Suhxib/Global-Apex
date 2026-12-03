@@ -1,13 +1,22 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Poppins } from "next/font/google"
+import { Hanken_Grotesk, Michroma } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import Script from "next/script"
+import SmoothScroll from "@/components/site/smooth-scroll"
+import Cursor from "@/components/site/cursor"
 import "./globals.css"
 
-const poppins = Poppins({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600"],
+  variable: "--font-hanken",
+})
+
+const michroma = Michroma({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-michroma",
 })
 
 export const metadata: Metadata = {
@@ -69,7 +78,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`${hanken.variable} ${michroma.variable}`}>
       <head>
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -81,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="canonical" href="https://www.globalapexs.com/" />
 
         {/* Theme */}
-        <meta name="theme-color" content="#ffffff" />
+        <meta name="theme-color" content="#fffefc" />
 
         {/* Organization Schema */}
         <script
@@ -103,7 +112,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
 
-      <body className={`${poppins.className} antialiased`}>
+      <body className="font-sans antialiased">
+        <SmoothScroll />
+        <Cursor />
         {children}
 
         {/* Google Analytics */}
