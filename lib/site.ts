@@ -15,8 +15,6 @@ export const BUSINESS_HOURS = "Mon - Sat: 9AM - 6PM"
 
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/global.apex_?igsh=MWF5d3V4NDkzaDgwaA==" },
-  { name: "Twitter", href: "#" },
-  { name: "Facebook", href: "#" },
   { name: "LinkedIn", href: "#" },
 ]
 

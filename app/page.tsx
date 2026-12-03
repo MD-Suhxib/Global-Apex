@@ -4,7 +4,6 @@ import { useEffect } from "react"
 import Preloader, { useSiteReady } from "@/components/preloader"
 import Navbar from "@/components/navbar"
 import HeroNew from "@/components/hero-new"
-import Intro from "@/components/intro"
 import CollectionShowcase from "@/components/collection-showcase"
 import ProjectsSection from "@/components/projects-section"
 import Testimonials from "@/components/testimonals"
@@ -34,13 +33,12 @@ export default function Home() {
       <Navbar />
 
       <HeroNew />
-      <Intro />
+
+      <CollectionShowcase />
 
       <section aria-label="Granite and Marble Projects">
         <ProjectsSection />
       </section>
-
-      <CollectionShowcase />
 
       <section aria-label="Client Reviews and Testimonials">
         <Testimonials />

@@ -1,7 +1,7 @@
 "use client"
 
-import { useRef } from "react"
-import { motion, useScroll, useTransform } from "framer-motion"
+import { useRef, type CSSProperties } from "react"
+import { motion, useInView, useScroll, useTransform } from "framer-motion"
 import { FitText, Letters, WordReveal } from "@/components/site/reveal"
 import RollButton from "@/components/site/roll-button"
 import { useSiteReady } from "@/components/preloader"
@@ -13,6 +13,13 @@ const HERO = {
   ratio: 1672 / 941,
   // Point on the countertop, as a percentage of the uncropped image
   countertop: { x: 33, y: 74 },
+}
+
+const MINES = {
+  tag: "DIRECT QUARRY EXTRACTION // 20+ YEARS",
+  title: "Own Mines Production",
+  lead: "Directly owning and operating our granite quarries for over two decades.",
+  image: "/panoramic-granite-quarry.jpg",
 }
 
 const EASE = [0.4, 0.5, 0.1, 1] as const
@@ -81,28 +88,53 @@ function CountertopCallout({ show }: { show: boolean }) {
   )
 }
 
-export default function HeroNew() {
-  const ready = useSiteReady()
-  const sectionRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] })
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"])
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+function MinesPanel() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { amount: 0.5 })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1.18, 1])
 
   return (
-    <section
-      id="home"
-      ref={sectionRef}
-      aria-label="Global Apex premium granite and marble"
-      className="relative h-[100svh] min-h-[620px] overflow-hidden bg-ink text-paper"
-    >
-      <motion.div style={{ y: bgY }} className="absolute inset-0 [container-type:size]">
-        {/* Sized like object-cover so the callout stays pinned to the same spot in the photo */}
+    <div ref={ref} className="relative h-[100svh] [clip-path:inset(0)]">
+      <div className="fixed inset-0">
+        <motion.img
+          src={MINES.image}
+          alt="Panoramic granite quarry"
+          style={{ scale }}
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-ink/45" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-paper">
+          <WordReveal text={MINES.tag} active={inView} className="mb-5 text-[12px] font-semibold tracking-[0.28em] md:text-[13px]" />
+          <WordReveal
+            as="h2"
+            text={MINES.title}
+            active={inView}
+            delay={80}
+            className="font-display text-[clamp(34px,7.2vw,124px)] font-bold uppercase leading-[0.95] tracking-[0.01em]"
+          />
+          <WordReveal text={MINES.lead} active={inView} delay={200} className="mt-6 max-w-[36ch] text-[16px] leading-relaxed md:text-[20px]" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function HeroNew() {
+  const ready = useSiteReady()
+
+  return (
+    <section id="home" aria-label="Global Apex premium granite and marble" className="relative bg-ink text-paper">
+      <div className="relative h-[100svh] [clip-path:inset(0)]">
+        <div className="fixed inset-0 [container-type:size]">
         <div
-          className="absolute left-1/2 top-1/2 -translate-y-1/2 max-md:-translate-x-[35%] md:-translate-x-1/2"
+          className="absolute top-1/2 -translate-y-1/2 [--focus:0.35] md:[--focus:0.5]"
           style={{
-            width: `max(100cqw, calc(100cqh * ${HERO.ratio}))`,
+            ["--w" as string]: `max(100cqw, calc(100cqh * ${HERO.ratio}))`,
+            width: "var(--w)",
             height: `max(100cqh, calc(100cqw / ${HERO.ratio}))`,
-          }}
+            left: "clamp(calc(100cqw - var(--w)), calc(50cqw - var(--w) * var(--focus)), 0px)",
+          } as CSSProperties}
         >
           <div
             className="absolute inset-0"
@@ -117,12 +149,9 @@ export default function HeroNew() {
             <CountertopCallout show={ready} />
           </div>
         </div>
-      </motion.div>
+        </div>
 
-      <motion.div
-        style={{ opacity: contentOpacity }}
-        className="pointer-events-none relative z-10 flex h-full flex-col justify-between px-6 pb-16 pt-24 md:px-8 md:pb-14 md:pt-6"
-      >
+        <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between px-6 pb-16 pt-24 md:px-8 md:pb-14 md:pt-6">
         <div className="max-w-[18ch] md:max-w-[min(36vw,640px)]">
           <WordReveal
             as="h1"
@@ -144,7 +173,9 @@ export default function HeroNew() {
             <Letters text="GLOBAL APEX" active={ready} delay={200} />
           </FitText>
         </div>
-      </motion.div>
+        </div>
+      </div>
+      <MinesPanel />
     </section>
   )
 }

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { MediaReveal, WordReveal } from "@/components/site/reveal"
+import { useCallback, useEffect, useState } from "react"
+import useEmblaCarousel from "embla-carousel-react"
+import { ArrowLeft, ArrowRight, Quote, Star } from "lucide-react"
+import SectionHeading from "@/components/site/section-heading"
 
 interface TestimonialItem {
   id: number
@@ -86,96 +87,110 @@ const TESTIMONIALS: TestimonialItem[] = [
 ]
 
 export default function Testimonials() {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" })
   const [current, setCurrent] = useState(0)
-  const count = TESTIMONIALS.length
+  const [paused, setPaused] = useState(false)
+
+  const onSelect = useCallback(() => {
+    if (emblaApi) setCurrent(emblaApi.selectedScrollSnap())
+  }, [emblaApi])
 
   useEffect(() => {
-    const timer = setTimeout(() => setCurrent((c) => (c + 1) % count), 7000)
-    return () => clearTimeout(timer)
-  }, [current, count])
+    if (!emblaApi) return
+    onSelect()
+    emblaApi.on("select", onSelect).on("reInit", onSelect)
+    return () => {
+      emblaApi.off("select", onSelect).off("reInit", onSelect)
+    }
+  }, [emblaApi, onSelect])
 
-  const go = (i: number) => setCurrent((i + count) % count)
+  useEffect(() => {
+    if (!emblaApi || paused) return
+    const timer = setInterval(() => emblaApi.scrollNext(), 4000)
+    return () => clearInterval(timer)
+  }, [emblaApi, paused, current])
 
   return (
-    <div id="testimonials" className="bg-sand px-6 py-24 md:px-8 md:py-32">
-      <div className="grid grid-cols-1 gap-y-12 md:grid-cols-24 md:gap-x-6">
-        <div className="flex flex-col justify-between gap-12 md:col-span-13 lg:col-span-11">
-          <div>
-            <WordReveal text="What our clients say." className="ts-strong" />
-            <WordReveal
-              text="Short notes from architects, developers, and hospitality leaders who build with our stone every day."
-              className="ts-body mt-1 max-w-[44ch]"
-              delay={80}
-            />
-          </div>
+    <div id="testimonials" className="overflow-hidden bg-sand py-24 md:py-32">
+      <SectionHeading
+        eyebrow="CLIENT REVIEWS"
+        title="What our clients say"
+        subtitle="Short notes from architects, developers, and hospitality leaders who build with our stone every day."
+      />
 
-          <div>
-            <div className="grid">
-              {TESTIMONIALS.map((t, i) => (
-                <figure
-                  key={t.id}
-                  aria-hidden={i !== current}
-                  className="col-start-1 row-start-1 transition-opacity duration-500"
-                  style={{ opacity: i === current ? 1 : 0, pointerEvents: i === current ? "auto" : "none" }}
-                >
-                  <WordReveal as="blockquote" text={`“${t.text}”`} active={i === current} className="ts-h4 text-ink" />
-                  <figcaption className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-paper text-[14px] font-medium text-ink">
-                      {t.initials}
+      <div
+        ref={emblaRef}
+        className="mt-14 cursor-grab active:cursor-grabbing md:mt-20"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div className="flex">
+          {TESTIMONIALS.map((t, i) => (
+            <div key={t.id} className="min-w-0 shrink-0 grow-0 basis-[86%] px-2.5 sm:basis-[55%] md:px-3 lg:basis-[30%] xl:basis-[26%]">
+              <article
+                className={`flex h-full flex-col rounded-md border border-line bg-paper p-6 shadow-[0_10px_30px_rgba(13,12,9,0.06)] transition-[opacity,transform] duration-500 md:p-7 ${
+                  i === current ? "opacity-100" : "opacity-60 lg:opacity-100"
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex gap-1" aria-label={`${t.rating} out of 5 stars`}>
+                    {Array.from({ length: t.rating }).map((_, s) => (
+                      <Star key={s} size={15} className="fill-orchid text-orchid" />
+                    ))}
+                  </div>
+                  <Quote size={30} strokeWidth={1.25} className="-mt-1 rotate-180 fill-orchid/10 text-orchid/40" />
+                </div>
+
+                {t.project && (
+                  <p className="mt-4 text-[11px] font-semibold tracking-[0.2em] text-ink/45">{t.project}</p>
+                )}
+
+                <blockquote className="mt-3 flex-1 text-[15px] leading-relaxed text-ink/75 md:text-[16px]">
+                  &ldquo;{t.text}&rdquo;
+                </blockquote>
+
+                <footer className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold uppercase tracking-[0.06em] text-ink">{t.name}</p>
+                    <p className="truncate text-[13px] text-ink/55">
+                      {t.role}, {t.company}
+                    </p>
+                  </div>
+                  {t.verified && (
+                    <span className="shrink-0 rounded-sm bg-orchid/10 px-2 py-1 text-[10px] font-semibold tracking-[0.14em] text-orchid">
+                      VERIFIED
                     </span>
-                    <span>
-                      <span className="ts-strong block">{t.name}</span>
-                      <span className="ts-body block text-[15px]">
-                        {t.role}, {t.company}
-                      </span>
-                    </span>
-                    {t.project && (
-                      <span className="ml-auto text-[12px] font-medium tracking-[0.14em] text-ink/55">
-                        {t.project}
-                        {t.verified && <span className="ml-3 text-orchid">{"★".repeat(t.rating)} VERIFIED</span>}
-                      </span>
-                    )}
-                  </figcaption>
-                </figure>
-              ))}
+                  )}
+                </footer>
+              </article>
             </div>
-
-            <div className="mt-10 flex items-center gap-6">
-              <div className="flex items-center gap-1">
-                {TESTIMONIALS.map((t, i) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => go(i)}
-                    aria-label={`Show testimonial ${i + 1}`}
-                    className="flex h-6 w-6 items-center justify-center"
-                  >
-                    <span
-                      className="block h-2 w-2 rounded-full bg-ink transition-opacity duration-300"
-                      style={{ opacity: i === current ? 1 : 0.25 }}
-                    />
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-3">
-                <button type="button" onClick={() => go(current - 1)} aria-label="Previous testimonial" className="p-1 text-ink">
-                  <ArrowLeft size={20} strokeWidth={1.5} />
-                </button>
-                <button type="button" onClick={() => go(current + 1)} aria-label="Next testimonial" className="p-1 text-ink">
-                  <ArrowRight size={20} strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
+      </div>
 
-        <div className="md:col-start-15 md:col-end-25">
-          <MediaReveal
-            src="/elegant-marble-hotel-lobby-grand-design.jpg"
-            alt="Marble hotel lobby built with Global Apex stone"
-            className="aspect-[4/5] w-full rounded-md"
-          />
+      <div className="mt-10 flex items-center justify-center gap-6 px-6">
+        <button type="button" onClick={() => emblaApi?.scrollPrev()} aria-label="Previous testimonial" className="p-1 text-ink">
+          <ArrowLeft size={20} strokeWidth={1.5} />
+        </button>
+        <div className="flex items-center gap-1">
+          {TESTIMONIALS.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => emblaApi?.scrollTo(i)}
+              aria-label={`Show testimonial ${i + 1}`}
+              className="flex h-6 items-center justify-center px-1"
+            >
+              <span
+                className="block h-1.5 rounded-full bg-ink transition-all duration-300"
+                style={{ width: i === current ? 22 : 6, opacity: i === current ? 1 : 0.25 }}
+              />
+            </button>
+          ))}
         </div>
+        <button type="button" onClick={() => emblaApi?.scrollNext()} aria-label="Next testimonial" className="p-1 text-ink">
+          <ArrowRight size={20} strokeWidth={1.5} />
+        </button>
       </div>
     </div>
   )

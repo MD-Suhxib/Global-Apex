@@ -20,7 +20,8 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10)
-      setPastHero(!isHomePage || window.scrollY > window.innerHeight * 0.6)
+      const hero = document.getElementById("home")
+      setPastHero(!isHomePage || !hero || hero.getBoundingClientRect().bottom < 90)
     }
     handleScroll()
     window.addEventListener("scroll", handleScroll, { passive: true })

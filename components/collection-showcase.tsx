@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowRight } from "lucide-react"
-import { MediaReveal, WordReveal } from "@/components/site/reveal"
+import { MediaReveal } from "@/components/site/reveal"
+import SectionHeading from "@/components/site/section-heading"
 
 interface SlideItem {
   id: number
@@ -132,16 +133,17 @@ export default function CollectionShowcase() {
     <section
       id="about"
       aria-label="About Global Apex - Granite Mining and Stone Excellence"
-      className="scroll-mt-20 px-6 pb-24 md:px-8 md:pb-36"
+      className="scroll-mt-20 pb-24 md:pb-36"
     >
-      <div className="grid grid-cols-1 gap-y-10 md:grid-cols-24 md:gap-x-6">
+      <SectionHeading
+        eyebrow="NATURAL STONE EXCELLENCE // GLOBAL APEX"
+        title="About us"
+        subtitle="From our own quarries to finished architecture, shipped worldwide."
+        className="mb-14 pt-24 md:mb-20 md:pt-36"
+      />
+      <div className="grid grid-cols-1 gap-y-10 px-6 md:grid-cols-24 md:gap-x-6 md:px-8">
         <div className="md:col-span-10 lg:col-span-9">
           <div className="md:sticky md:top-28">
-            <WordReveal
-              text="Natural stone excellence. From our own quarries to finished architecture, shipped worldwide."
-              className="ts-strong max-w-[36ch]"
-            />
-
             <div className="hidden md:block">
               <MediaReveal className="mt-8 aspect-[4/3] w-full overflow-hidden rounded-md bg-sand">
                 {SLIDES.map((s, i) => (

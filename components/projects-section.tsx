@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import useEmblaCarousel from "embla-carousel-react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
-import { MediaReveal, WordReveal } from "@/components/site/reveal"
+import { MediaReveal } from "@/components/site/reveal"
+import SectionHeading from "@/components/site/section-heading"
 
 const projects = [
   {
@@ -58,15 +59,13 @@ export default function ProjectsSection() {
   }, [emblaApi, sync])
 
   return (
-    <div id="projects" className="scroll-mt-20 pb-24 md:pb-36">
-      <div className="grid grid-cols-1 items-end gap-y-4 px-6 md:grid-cols-24 md:gap-x-6 md:px-8">
-        <WordReveal as="h2" text="Products" className="ts-h3 text-ink md:col-span-8" />
-        <WordReveal
-          text={"Granite, marble and stone decors\nfor your luxury projects."}
-          className="ts-strong md:col-start-12 md:col-end-21"
-          delay={100}
-        />
-        <div className="hidden justify-end gap-3 md:col-start-21 md:col-end-25 md:flex">
+    <div id="projects" className="scroll-mt-20 pb-24 pt-24 md:pb-36 md:pt-36">
+      <SectionHeading
+        eyebrow="PREMIUM GRANITE & MARBLE"
+        title="Products"
+        subtitle="Granite, marble and stone decors for your luxury projects."
+      />
+      <div className="mt-10 flex justify-end gap-3 px-6 md:px-8">
           <button
             type="button"
             onClick={() => emblaApi?.scrollPrev()}
@@ -86,7 +85,6 @@ export default function ProjectsSection() {
             <ArrowRight size={22} strokeWidth={1.5} />
           </button>
         </div>
-      </div>
 
       <div ref={emblaRef} className="mt-10 cursor-grab overflow-hidden px-6 active:cursor-grabbing md:mt-14 md:px-8">
         <div className="-ml-4 flex md:-ml-6">
