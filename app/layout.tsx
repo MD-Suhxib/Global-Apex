@@ -135,13 +135,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
 
-        {/* Elfsight */}
-        <Script src="https://elfsightcdn.com/platform.js" strategy="lazyOnload" />
-        <div
-          className="elfsight-app-867d9541-0b11-4cab-b0c4-533541e21e61"
-          data-elfsight-app-lazy
-        />
-
         <Analytics />
       </body>
     </html>

@@ -144,7 +144,7 @@ export default function ProjectsSection() {
                   delay={i * 120}
                 />
                 <div className="mt-4 flex items-baseline justify-between gap-3 sm:mt-5 sm:gap-4">
-                  <h3 className="ts-h6 ts-underline min-w-0 truncate text-ink">{project.title}</h3>
+                  <h3 className="ts-h6 ts-underline text-ink">{project.title}</h3>
                   <span className="shrink-0 text-[11px] font-medium tracking-[0.12em] text-ink/50 sm:text-[13px]">
                     {project.category}
                   </span>
