@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import { MediaReveal } from "@/components/site/reveal"
 import SectionHeading from "@/components/site/section-heading"
+import { getLenis } from "@/components/site/smooth-scroll"
 
 interface SlideItem {
   id: number
@@ -127,7 +128,45 @@ function Details({ slide }: { slide: SlideItem }) {
 
 export default function CollectionShowcase() {
   const [active, setActive] = useState(0)
-  const slide = SLIDES[active]
+  const slide = SLIDES[active >= 0 ? active : 0]
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const pendingAnchor = useRef<{ index: number; top: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const anchor = pendingAnchor.current
+    if (!anchor) return
+    pendingAnchor.current = null
+    const btn = btnRefs.current[anchor.index]
+    if (!btn) return
+
+    const newTop = btn.getBoundingClientRect().top
+    const delta = newTop - anchor.top
+    if (Math.abs(delta) > 1) {
+      const targetY = Math.max(0, window.scrollY + delta)
+      const lenis = getLenis()
+      if (lenis) lenis.scrollTo(targetY, { immediate: true })
+      else window.scrollTo(0, targetY)
+    }
+  }, [active])
+
+  const handleDesktopSelect = (i: number) => {
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      setActive(i)
+    }
+  }
+
+  const handleClick = (i: number) => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      const btn = btnRefs.current[i]
+      const next = active === i ? -1 : i
+      if (next !== -1 && btn) {
+        pendingAnchor.current = { index: i, top: btn.getBoundingClientRect().top }
+      }
+      setActive(next)
+    } else {
+      setActive(i)
+    }
+  }
 
   return (
     <section
@@ -181,10 +220,13 @@ export default function CollectionShowcase() {
               return (
                 <li key={s.id} className="border-t border-line">
                   <button
+                    ref={(el) => {
+                      btnRefs.current[i] = el
+                    }}
                     type="button"
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
+                    onMouseEnter={() => handleDesktopSelect(i)}
+                    onFocus={() => handleDesktopSelect(i)}
+                    onClick={() => handleClick(i)}
                     aria-expanded={isActive}
                     className={`group flex w-full items-center py-6 text-left md:py-7 ${isActive ? "is-active" : ""}`}
                   >
@@ -212,8 +254,8 @@ export default function CollectionShowcase() {
                         key="details"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.6, ease: [0.4, 0.5, 0.1, 1] }}
+                        exit={{ height: 0, opacity: 0, transition: { duration: 0 } }}
+                        transition={{ duration: 0.55, ease: [0.4, 0.5, 0.1, 1] }}
                         className="overflow-hidden md:hidden"
                       >
                         <div className="pb-8">

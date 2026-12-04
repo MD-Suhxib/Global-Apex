@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion, useInView, useScroll, useTransform } from "framer-motion"
 import RollButton, { useHashNavigation } from "@/components/site/roll-button"
@@ -12,13 +12,21 @@ export default function Footer() {
   const ref = useRef<HTMLElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const logoIn = useInView(logoRef, { once: true, amount: 0.6 })
+  const [isDesktop, setIsDesktop] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)")
+    const update = () => setIsDesktop(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] })
   const y = useTransform(scrollYProgress, [0, 1], ["-35%", "0%"])
   const onHashClick = useHashNavigation()
 
   return (
     <footer ref={ref} className="relative overflow-hidden bg-sand">
-      <motion.div style={{ y }} className="px-6 pb-8 pt-20 md:px-8 md:pt-24">
+      <motion.div style={isDesktop ? { y } : undefined} className="px-6 pb-8 pt-16 md:px-8 md:pt-24">
         <div className="grid grid-cols-1 gap-y-12 md:grid-cols-24 md:gap-x-6">
           <div className="md:col-span-11">
             <p className="ts-h4 text-ink">

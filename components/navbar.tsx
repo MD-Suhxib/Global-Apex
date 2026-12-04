@@ -49,17 +49,17 @@ export default function Navbar() {
         <div
           className={`absolute inset-0 bg-paper transition-opacity duration-500 ${solid && !isMenuOpen ? "opacity-100" : "opacity-0"} ${scrolled && solid && !isMenuOpen ? "border-b border-line" : ""}`}
         />
-        <div className="relative flex items-center justify-between gap-6 px-6 py-5 md:px-8 md:py-6">
+        <div className="relative flex items-start justify-between gap-4 px-6 py-5 min-[1140px]:items-center md:px-8 md:py-6">
           <Link
             href="/"
             aria-label="Global Apex home"
             onClick={(e) => onHashClick(e, "/#home")}
-            className={`font-display text-[17px] leading-none tracking-[0.08em] transition-colors duration-[350ms] md:text-[22px] ${light ? "text-paper" : "text-ink"} ${showLogo ? "" : "pointer-events-none"}`}
+            className={`whitespace-nowrap shrink-0 font-display text-[17px] leading-none tracking-[0.08em] transition-colors duration-[350ms] md:text-[22px] ${light ? "text-paper" : "text-ink"} ${showLogo ? "" : "pointer-events-none"}`}
           >
             <Letters text="GLOBAL APEX" active={showLogo} />
           </Link>
 
-          <div className="flex items-center gap-6 md:gap-10">
+          <div className="flex flex-col items-end min-[1140px]:flex-row min-[1140px]:items-center min-[1140px]:gap-10">
             <nav className="hidden items-center gap-10 min-[1140px]:flex">
               {desktopLinks.map((link) => (
                 <Link
@@ -76,30 +76,44 @@ export default function Navbar() {
               ))}
             </nav>
 
+            <div
+              className={`transition-all duration-300 ease-ts-inout min-[1140px]:mb-0 min-[1140px]:max-h-none min-[1140px]:overflow-visible min-[1140px]:opacity-100 min-[1140px]:pointer-events-auto ${
+                pastHero
+                  ? "pointer-events-none mb-0 max-h-0 overflow-hidden opacity-0"
+                  : "mb-2 max-h-14 opacity-100"
+              }`}
+            >
+              <RollButton href="/#contact" variant="accent">
+                Contact
+              </RollButton>
+            </div>
+
             <button
               type="button"
               onClick={() => setIsMenuOpen((v) => !v)}
               aria-expanded={isMenuOpen}
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              className={`relative h-6 w-[70px] overflow-hidden text-right text-[19px] font-medium transition-colors duration-[350ms] min-[1140px]:hidden ${light ? "text-paper" : "text-ink"}`}
+              className={`relative flex h-9 w-9 items-center justify-center transition-colors duration-[350ms] min-[1140px]:hidden ${light ? "text-paper" : "text-ink"}`}
             >
-              <span
-                className="absolute right-0 top-0 transition-transform duration-[750ms] ease-ts-inout"
-                style={{ transform: isMenuOpen ? "translateY(-100%) scale3d(0.95,0.7,1)" : "none" }}
-              >
-                Menu
-              </span>
-              <span
-                className="absolute right-0 top-full transition-transform duration-[750ms] ease-ts-inout"
-                style={{ transform: isMenuOpen ? "translateY(-100%)" : "scale3d(0.95,0.7,1)" }}
-              >
-                Close
+              <span className="sr-only">{isMenuOpen ? "Close menu" : "Open menu"}</span>
+              <span className="relative flex h-4 w-6 flex-col justify-between">
+                <span
+                  className={`block h-[2px] w-full origin-center rounded-full bg-current transition-transform duration-300 ease-ts-inout ${
+                    isMenuOpen ? "translate-y-[7px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`block h-[2px] w-full rounded-full bg-current transition-opacity duration-200 ${
+                    isMenuOpen ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+                <span
+                  className={`block h-[2px] w-full origin-center rounded-full bg-current transition-transform duration-300 ease-ts-inout ${
+                    isMenuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                  }`}
+                />
               </span>
             </button>
-
-            <RollButton href="/#contact" variant="accent">
-              Contact
-            </RollButton>
           </div>
         </div>
       </header>
@@ -112,7 +126,7 @@ export default function Navbar() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.9, ease: [0.77, 0, 0.175, 1] }}
-            className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-sand px-6 pb-8 pt-28 md:px-8"
+            className="fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-sand px-6 pb-12 pt-24 md:px-8 md:pt-28"
           >
             <nav className="flex flex-col">
               {NAV_LINKS.map((link, i) => (

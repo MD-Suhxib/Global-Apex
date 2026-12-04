@@ -45,7 +45,7 @@ function CountertopCallout({ show }: { show: boolean }) {
       )}
 
       <svg
-        className="absolute left-[6px] -top-[136px] h-[130px] w-[144px] -scale-x-100 overflow-visible md:left-[8px] md:-top-[176px] md:h-[170px] md:w-[192px]"
+        className="absolute left-[6px] -top-[126px] h-[120px] w-[116px] -scale-x-100 overflow-visible sm:-top-[136px] sm:h-[130px] sm:w-[144px] md:left-[8px] md:-top-[176px] md:h-[170px] md:w-[192px]"
         viewBox="0 0 160 140"
         fill="none"
         aria-hidden="true"
@@ -72,7 +72,7 @@ function CountertopCallout({ show }: { show: boolean }) {
       </svg>
 
       <motion.div
-        className="absolute left-[134px] -top-[140px] md:left-[183px] md:-top-[180px]"
+        className="absolute left-[104px] -top-[130px] sm:left-[134px] sm:-top-[140px] md:left-[183px] md:-top-[180px]"
         initial={{ opacity: 0, y: 12 }}
         animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         transition={{ duration: 0.8, delay: base - 0.2, ease: EASE }}
@@ -151,14 +151,14 @@ export default function HeroNew() {
         </div>
         </div>
 
-        <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between px-6 pb-16 pt-24 md:px-8 md:pb-14 md:pt-6">
-        <div className="max-w-[18ch] md:max-w-[min(36vw,640px)]">
+        <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between px-6 pb-10 pt-5 sm:pb-14 md:px-8 md:pt-6">
+        <div className="max-w-[13ch] sm:max-w-[18ch] md:max-w-[min(36vw,640px)]">
           <WordReveal
             as="h1"
             text={HERO.title}
             active={ready}
             delay={500}
-            className="text-[clamp(26px,2.5vw,44px)] leading-[1.12] font-normal tracking-[-0.01em] text-paper"
+            className="text-[clamp(28px,7vw,42px)] leading-[1.08] font-normal tracking-[-0.01em] text-paper drop-shadow-[0_2px_12px_rgba(13,12,9,0.4)] md:text-[clamp(26px,2.5vw,44px)] md:leading-[1.12] md:drop-shadow-none"
           />
         </div>
 

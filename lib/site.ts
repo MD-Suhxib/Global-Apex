@@ -15,7 +15,7 @@ export const BUSINESS_HOURS = "Mon - Sat: 9AM - 6PM"
 
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/global.apex_?igsh=MWF5d3V4NDkzaDgwaA==" },
-  { name: "LinkedIn", href: "#" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/mohammed-suhaib-s-7640ab317/" },
 ]
 
 export const QUOTE_MESSAGE = `Hello ${COMPANY_NAME}! I'm interested in getting a quote for your premium granite and marble products. Please provide more information about pricing and availability.`
